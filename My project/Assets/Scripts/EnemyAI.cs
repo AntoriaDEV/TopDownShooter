@@ -17,7 +17,7 @@ public class EnemyAI : MonoBehaviour
     public float attackRange = 1.5f;
     public float attackHeight = 1f;
 
-    [Header("Obstacle Mask (Include walls, exclude player and enemies)")]
+    [Header("Obstacle Mask")]
     public LayerMask obstacleMask;
 
     private NavMeshAgent agent;
@@ -129,7 +129,6 @@ public class EnemyAI : MonoBehaviour
         Vector3 start = transform.position + Vector3.up * attackHeight;
         Vector3 end = player.transform.position + Vector3.up * attackHeight;
 
-        // Prevent melee attacks through walls.
         return !Physics.Linecast(start, end, obstacleMask, QueryTriggerInteraction.Ignore);
     }
 

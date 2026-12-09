@@ -21,31 +21,24 @@ public class EnemyHandler : MonoBehaviour
         public int spawnWeight = 1;
     }
 
-    [Header("References")]
     public PlayerHealth player;
 
-    [Header("Enemy Types")]
     public EnemyType[] enemyTypes;
 
-    [Header("Spawning")]
     public bool spawningEnabled = true;
     public float spawnInterval = 2f;
     public int maxEnemies = 30;
 
-    [Header("Spawn Distance From Player")]
     public float minimumSpawnDistance = 8f;
     public float maximumSpawnDistance = 18f;
 
-    [Header("NavMesh Search")]
     public float spawnSearchRadius = 2f;
     public float playerSearchRadius = 3f;
     public float maximumHeightDifference = 3f;
     public int spawnAttempts = 20;
 
-    [Header("Spawn Clearance")]
     public float spawnPadding = 0.2f;
 
-    [Header("Blocking Mask (Include enemies and walls, exclude ground)")]
     public LayerMask spawnBlockingMask;
 
     private float spawnTimer;
@@ -99,12 +92,6 @@ public class EnemyHandler : MonoBehaviour
 
         NavMeshAgent prefabAgent = enemyType.enemyPrefab.GetComponent<NavMeshAgent>();
 
-        if (prefabAgent == null)
-        {
-            Debug.LogError("The enemy prefab needs a NavMeshAgent.", enemyType.enemyPrefab);
-            return;
-        }
-
         if (!TryGetSpawnPosition(prefabAgent, out Vector3 spawnPosition))
         {
             return;
@@ -112,13 +99,7 @@ public class EnemyHandler : MonoBehaviour
 
         EnemyAI enemy = Instantiate(enemyType.enemyPrefab, spawnPosition, Quaternion.identity);
 
-        enemy.Initialize(
-            player,
-            enemyType.health,
-            enemyType.damage,
-            enemyType.moveSpeed,
-            enemyType.attacksPerSecond,
-            enemyType.attackRange
+        enemy.Initialize(player, enemyType.health, enemyType.damage, enemyType.moveSpeed, enemyType.attacksPerSecond, enemyType.attackRange
         );
 
         activeEnemies.Add(enemy);
@@ -148,11 +129,7 @@ public class EnemyHandler : MonoBehaviour
         {
             float angle = Random.Range(0f, Mathf.PI * 2f);
 
-            // Distribute candidates evenly throughout the ring around the player.
-            float distance = Mathf.Sqrt(Random.Range(
-                minimumDistance * minimumDistance,
-                maximumDistance * maximumDistance
-            ));
+            float distance = Mathf.Sqrt(Random.Range(minimumDistance * minimumDistance, maximumDistance * maximumDistance));
 
             Vector3 offset = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * distance;
             Vector3 candidate = playerHit.position + offset;
@@ -162,7 +139,6 @@ public class EnemyHandler : MonoBehaviour
                 continue;
             }
 
-            // Sampling can shift the candidate, so check the final distance.
             Vector3 difference = spawnHit.position - playerPosition;
             difference.y = 0f;
 
@@ -173,7 +149,6 @@ public class EnemyHandler : MonoBehaviour
                 continue;
             }
 
-            // Avoid selecting a different floor far above or below the player.
             if (Mathf.Abs(spawnHit.position.y - playerHit.position.y) > maximumHeightDifference)
             {
                 continue;
@@ -184,7 +159,6 @@ public class EnemyHandler : MonoBehaviour
                 continue;
             }
 
-            // Avoid spawning on disconnected sections of the NavMesh.
             if (!NavMesh.CalculatePath(spawnHit.position, playerHit.position, filter, spawnPath))
             {
                 continue;

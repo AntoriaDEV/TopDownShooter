@@ -41,7 +41,6 @@ public class EnemyHealth : MonoBehaviour
 
     private void HandleDeath(PlayerController attacker)
     {
-        // Award this enemy's kill only once.
         isDead = true;
 
         if (attacker != null)

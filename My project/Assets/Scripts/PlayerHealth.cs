@@ -44,7 +44,6 @@ public class PlayerHealth : MonoBehaviour
 
         currentHealth = Mathf.Max(0f, currentHealth - damage);
 
-        // Set death state before notifying listeners.
         if (currentHealth <= 0f)
         {
             isDead = true;

@@ -50,7 +50,6 @@ public class BulletProjectile : MonoBehaviour
     {
         float stepTime = Mathf.Min(Time.deltaTime, remainingLifetime);
 
-        // Detect enemies or walls overlapping the bullet's starting position.
         Collider[] overlaps = Physics.OverlapSphere(transform.position, hitRadius, hitLayers, QueryTriggerInteraction.Ignore);
 
         foreach (Collider overlap in overlaps)
@@ -66,7 +65,6 @@ public class BulletProjectile : MonoBehaviour
 
         float travelDistance = speed * stepTime;
 
-        // Sweep the full travel distance so fast bullets do not skip targets.
         RaycastHit[] hits = Physics.SphereCastAll(transform.position, hitRadius, direction, travelDistance, hitLayers, QueryTriggerInteraction.Ignore);
 
         Collider nearestCollider = null;
@@ -135,7 +133,6 @@ public class BulletProjectile : MonoBehaviour
             enemy.TakeDamage(damage, owner);
         }
 
-        // Destroy the bullet after hitting an enemy or wall.
         Destroy(gameObject);
     }
 
