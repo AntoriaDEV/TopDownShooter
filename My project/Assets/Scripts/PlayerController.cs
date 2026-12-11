@@ -38,7 +38,7 @@ public class PlayerController : MonoBehaviour
     public float bulletSpeed = 30f;
     public float bulletLifetime = 3f;
 
-    [Header("Bullet Mask (Include enemies and walls, exclude player)")]
+    [Header("Bullet Mask")]
     public LayerMask bulletHitLayers = ~0;
 
     [Header("Weapon")]
@@ -50,7 +50,7 @@ public class PlayerController : MonoBehaviour
     [Header("Upgrade Menu")]
     public GameObject upgradePanel;
 
-    [Header("Buttons: Attack Speed, Damage, Move Speed, Sniper, Shotgun, Machine Gun")]
+    [Header("Upgrade Buttons")]
     public Button[] upgradeButtons = new Button[6];
 
     private CharacterController controller;
@@ -90,24 +90,6 @@ public class PlayerController : MonoBehaviour
             characterVisual = transform;
         }
 
-        if (playerCamera == null || firePoint == null || bulletPrefab == null ||
-            moveAction == null || aimAction == null || fireAction == null ||
-            upgradePanel == null || upgradeButtons == null || upgradeButtons.Length != 6)
-        {
-            Debug.LogError("Assign all player references, Input Actions, the upgrade panel, and six upgrade buttons.", this);
-            enabled = false;
-            return;
-        }
-
-        for (int i = 0; i < upgradeButtons.Length; i++)
-        {
-            if (upgradeButtons[i] == null)
-            {
-                Debug.LogError("An upgrade button is missing.", this);
-                enabled = false;
-                return;
-            }
-        }
 
         for (int i = 0; i < upgradeButtons.Length; i++)
         {
@@ -172,7 +154,6 @@ public class PlayerController : MonoBehaviour
 
     private void DisableAction(InputActionReference inputAction, bool enabledHere)
     {
-        // Leave actions enabled if another component enabled them first.
         if (inputAction != null && enabledHere)
         {
             inputAction.action.Disable();
@@ -183,10 +164,8 @@ public class PlayerController : MonoBehaviour
     {
         Vector2 input = moveAction.action.ReadValue<Vector2>();
 
-        // Prevent faster diagonal movement.
         input = Vector2.ClampMagnitude(input, 1f);
 
-        // World-space movement keeps W pointing toward the top of the map.
         Vector3 moveDirection = new Vector3(input.x, 0f, input.y);
 
         if (controller.isGrounded && verticalVelocity < 0f)
@@ -200,12 +179,6 @@ public class PlayerController : MonoBehaviour
         velocity.y = verticalVelocity;
 
         CollisionFlags collisions = controller.Move(velocity * Time.deltaTime);
-
-        // Stop rising when hitting a ceiling.
-        if ((collisions & CollisionFlags.Above) != 0 && verticalVelocity > 0f)
-        {
-            verticalVelocity = 0f;
-        }
 
         if ((collisions & CollisionFlags.Below) != 0 && verticalVelocity < 0f)
         {
@@ -236,7 +209,6 @@ public class PlayerController : MonoBehaviour
 
         aimDirection = direction.normalized;
 
-        // Rotate the upright pivot around world Y.
         float angle = Mathf.Atan2(aimDirection.x, aimDirection.z) * Mathf.Rad2Deg;
         characterVisual.rotation = Quaternion.Euler(0f, angle, 0f);
     }
@@ -428,7 +400,6 @@ public class PlayerController : MonoBehaviour
 
         Time.timeScale = timeScaleBeforeMenu;
 
-        // Prevent the upgrade selection click from immediately firing.
         attackCooldown = 1f / CurrentAttackSpeed;
     }
 
@@ -456,7 +427,6 @@ public class PlayerController : MonoBehaviour
             upgradeButtons[i].interactable = true;
         }
 
-        // Weapon upgrades replace the current weapon type.
         upgradeButtons[3].interactable = weapon != WeaponType.Sniper;
         upgradeButtons[4].interactable = weapon != WeaponType.Shotgun;
         upgradeButtons[5].interactable = weapon != WeaponType.MachineGun;
