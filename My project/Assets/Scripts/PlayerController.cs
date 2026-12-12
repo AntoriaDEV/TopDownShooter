@@ -80,11 +80,6 @@ public class PlayerController : MonoBehaviour
     {
         controller = GetComponent<CharacterController>();
 
-        if (playerCamera == null)
-        {
-            playerCamera = Camera.main;
-        }
-
         if (characterVisual == null)
         {
             characterVisual = transform;

@@ -99,8 +99,7 @@ public class EnemyHandler : MonoBehaviour
 
         EnemyAI enemy = Instantiate(enemyType.enemyPrefab, spawnPosition, Quaternion.identity);
 
-        enemy.Initialize(player, enemyType.health, enemyType.damage, enemyType.moveSpeed, enemyType.attacksPerSecond, enemyType.attackRange
-        );
+        enemy.Initialize(player, enemyType.health, enemyType.damage, enemyType.moveSpeed, enemyType.attacksPerSecond, enemyType.attackRange);
 
         activeEnemies.Add(enemy);
     }
